@@ -19,8 +19,11 @@ class SIR_Admin {
         require_once SIR_PLUGIN_PATH . 'includes/class-settings-page.php';
         new SIR_Settings_Page();
 
+        require_once SIR_PLUGIN_PATH . 'includes/class-daily-email-report.php';
+
         add_action('admin_enqueues_scripts', array($this, 'admin_assets'));
         add_action('sir_generate_weekly_reports', array($this, 'generate_weekly_reports'));
+        add_action('sir_send_daily_report', array($this, 'send_daily_email_report'));
     }
 
     public function admin_assets(string $hook): void {
@@ -60,6 +63,10 @@ class SIR_Admin {
             ),
             array('%s', '%s', '%s', '%s')
         );
+    }
+
+    public function send_daily_email_report(): void {
+        SIR_Daily_Email_Report::send();
     }
 
     private function get_orders_count(string $from, string $to): int {

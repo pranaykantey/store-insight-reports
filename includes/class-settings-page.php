@@ -10,6 +10,15 @@ class SIR_Settings_Page {
 
     public function __construct() {
         add_action('admin_menu', array($this, 'add_menu'));
+        add_action('admin_init', array($this, 'register_settings'));
+    }
+
+    public function register_settings(): void {
+        register_setting('sir_free_features_settings_group', 'sir_free_features_enabled');
+        register_setting('sir_free_features_settings_group', 'sir_expiry_days');
+        register_setting('sir_free_features_settings_group', 'sir_daily_report_enabled');
+        register_setting('sir_free_features_settings_group', 'sir_daily_report_recipient');
+        register_setting('sir_free_features_settings_group', 'sir_daily_report_time');
     }
 
     public function add_menu(): void {
@@ -68,6 +77,41 @@ class SIR_Settings_Page {
                     <td>
                         <input type="number" name="sir_expiry_days" value="<?php echo esc_attr($settings['sir_expiry_days'] ?? get_option('sir_expiry_days', '30')); ?>" class="small-text" min="1" />
                         <p class="description"><?php _e('Delete reports older than the specified number of days.', 'store-insight-reports'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php _e('Daily Email Report', 'store-insight-reports'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="sir_daily_report_enabled" value="yes" <?php checked('yes' === get_option('sir_daily_report_enabled', 'no'), 'yes'); ?> />
+                            <?php _e('Enable daily sales report email.', 'store-insight-reports'); ?>
+                        </label>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php _e('Recipient Email', 'store-insight-reports'); ?></th>
+                    <td>
+                        <input type="email" name="sir_daily_report_recipient" value="<?php echo esc_attr(get_option('sir_daily_report_recipient', get_option('admin_email'))); ?>" class="regular-text" required />
+                        <p class="description"><?php _e('Email address that will receive the daily report.', 'store-insight-reports'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php _e('Report Time', 'store-insight-reports'); ?></th>
+                    <td>
+                        <select name="sir_daily_report_time" class="regular-text">
+                            <?php
+                            for ($hour = 0; $hour < 24; $hour++) {
+                                $value = sprintf('%02d:00', $hour);
+                                printf(
+                                    '<option value="%s"%s>%s</option>',
+                                    esc_attr($value),
+                                    selected(get_option('sir_daily_report_time', '09:00'), $value, false),
+                                    esc_html($value)
+                                );
+                            }
+                            ?>
+                        </select>
+                        <p class="description"><?php _e('Daily report will be sent at the selected time (server time).', 'store-insight-reports'); ?></p>
                     </td>
                 </tr>
             </table>
