@@ -1,0 +1,112 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class SIR_Settings_Page {
+
+    private $hook_suffix;
+
+    public function __construct() {
+        add_action('admin_menu', array($this, 'add_menu'));
+    }
+
+    public function add_menu(): void {
+        $this->hook_suffix = add_submenu_page(
+            'woocommerce',
+            __('Store Insight Reports', 'store-insight-reports'),
+            __('Insight Reports', 'store-insight-reports'),
+            'manage_woocommerce',
+            'store-insight-reports',
+            array($this, 'render_page')
+        );
+    }
+
+    public function render_page(): void {
+        $active_tab = isset($_GET['tab']) ? sanitize_key($_GET['tab']) : 'free';
+        ?>
+        <div class="wrap">
+            <h1><?php _e('Store Insight Reports', 'store-insight-reports'); ?></h1>
+
+            <h2 class="nav-tab-wrapper">
+                <a href="<?php echo esc_url(add_query_arg('tab', 'free', remove_query_arg('tab'))); ?>" class="nav-tab <?php echo ('free' === $active_tab ? 'nav-tab-active' : ''); ?>">
+                    <?php _e('Free Features', 'store-insight-reports'); ?>
+                </a>
+                <a href="<?php echo esc_url(add_query_arg('tab', 'pro', remove_query_arg('tab'))); ?>" class="nav-tab <?php echo ('pro' === $active_tab ? 'nav-tab-active' : ''); ?>">
+                    <?php _e('Pro Features', 'store-insight-reports'); ?>
+                </a>
+            </h2>
+
+            <?php if ('free' === $active_tab) : ?>
+                <?php $this->render_free_tab(); ?>
+            <?php else : ?>
+                <?php $this->render_pro_tab(); ?>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+
+    private function render_free_tab(): void {
+        $settings = get_option('sir_free_features_settings', array());
+        ?>
+        <form method="post" action="options.php">
+            <?php settings_fields('sir_free_features_settings_group'); ?>
+            <?php do_settings_sections('sir_free_features_settings_group'); ?>
+            <table class="form-table">
+                <tr>
+                    <th scope="row"><?php _e('Enable Free Reports', 'store-insight-reports'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="sir_free_features_enabled" value="yes" <?php checked(isset($settings['sir_free_features_enabled']) ? $settings['sir_free_features_enabled'] : get_option('sir_free_features_enabled', 'yes'), 'yes'); ?> />
+                            <?php _e('Activate basic weekly sales reports.', 'store-insight-reports'); ?>
+                        </label>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php _e('Report Expiry (Days)', 'store-insight-reports'); ?></th>
+                    <td>
+                        <input type="number" name="sir_expiry_days" value="<?php echo esc_attr($settings['sir_expiry_days'] ?? get_option('sir_expiry_days', '30')); ?>" class="small-text" min="1" />
+                        <p class="description"><?php _e('Delete reports older than the specified number of days.', 'store-insight-reports'); ?></p>
+                    </td>
+                </tr>
+            </table>
+            <?php submit_button(); ?>
+        </form>
+        <?php
+    }
+
+    private function render_pro_tab(): void {
+        $is_pro = defined('SIR_PRO_VERSION');
+        ?>
+        <div class="notice notice-info">
+            <p><?php _e('Upgrade to Store Insight Reports Pro to unlock advanced analytics, custom report builder, CSV/PDF exports, user segmentation, and priority support.', 'store-insight-reports'); ?></p>
+        </div>
+        <?php if ($is_pro) : ?>
+            <div class="notice notice-success inline">
+                <p><?php _e('Pro is active.', 'store-insight-reports'); ?></p>
+            </div>
+            <form method="post" action="options.php">
+                <?php settings_fields('sir_pro_features_settings_group'); ?>
+                <?php do_settings_sections('sir_pro_features_settings_group'); ?>
+                <table class="form-table">
+                    <tr>
+                        <th scope="row"><?php _e('Enable Pro Reports', 'store-insight-reports'); ?></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="sir_pro_features_enabled" value="yes" <?php checked(isset($settings['sir_pro_features_enabled']) ? $settings['sir_pro_features_enabled'] : get_option('sir_pro_features_enabled', 'no'), 'yes'); ?> />
+                                <?php _e('Activate advanced analytics and exports.', 'store-insight-reports'); ?>
+                            </label>
+                        </td>
+                    </tr>
+                </table>
+                <?php submit_button(); ?>
+            </form>
+        <?php else : ?>
+            <p>
+                <a href="https://example.com/store-insight-reports-pro" class="button button-primary button-hero" target="_blank" rel="noopener"><?php _e('Upgrade to Pro', 'store-insight-reports'); ?></a>
+            </p>
+        <?php endif; ?>
+        <?php
+    }
+}
