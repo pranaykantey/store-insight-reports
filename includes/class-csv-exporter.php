@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 class SIR_CSV_Exporter {
 
     public static function download(): void {
-        $nonce = isset($_GET['sir_csv_nonce']) ? sanitize_text_field($_GET['sir_csv_nonce']) : '';
+        $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field($_GET['_wpnonce']) : '';
         if (!wp_verify_nonce($nonce, 'sir_download_csv') || !current_user_can('manage_woocommerce')) {
             wp_die(__('Unauthorized access.', 'store-insight-reports'));
         }
