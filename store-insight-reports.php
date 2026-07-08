@@ -45,6 +45,7 @@ require_once SIR_PLUGIN_PATH . 'includes/class-deactivator.php';
 require_once SIR_PLUGIN_PATH . 'includes/class-woocommerce-checker.php';
 require_once SIR_PLUGIN_PATH . 'includes/class-admin.php';
 require_once SIR_PLUGIN_PATH . 'includes/class-daily-email-report.php';
+require_once SIR_PLUGIN_PATH . 'includes/class-csv-exporter.php';
 
 register_activation_hook(SIR_PLUGIN_FILE, array('SIR_Activator', 'activate'));
 register_deactivation_hook(SIR_PLUGIN_FILE, array('SIR_Deactivator', 'deactivate'));

@@ -114,6 +114,15 @@ class SIR_Settings_Page {
                         <p class="description"><?php _e('Daily report will be sent at the selected time (server time).', 'store-insight-reports'); ?></p>
                     </td>
                 </tr>
+                <tr>
+                    <th scope="row"><?php _e('Export Data', 'store-insight-reports'); ?></th>
+                    <td>
+                        <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=sir_download_csv'), 'sir_download_csv')); ?>" class="button button-secondary">
+                            <?php _e('Download CSV (Last 7 Days)', 'store-insight-reports'); ?>
+                        </a>
+                        <p class="description"><?php _e('Download a CSV file containing the last 7 days of sales data.', 'store-insight-reports'); ?></p>
+                    </td>
+                </tr>
             </table>
             <?php submit_button(); ?>
         </form>

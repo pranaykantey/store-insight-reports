@@ -20,10 +20,12 @@ class SIR_Admin {
         new SIR_Settings_Page();
 
         require_once SIR_PLUGIN_PATH . 'includes/class-daily-email-report.php';
+        require_once SIR_PLUGIN_PATH . 'includes/class-csv-exporter.php';
 
         add_action('admin_enqueues_scripts', array($this, 'admin_assets'));
         add_action('sir_generate_weekly_reports', array($this, 'generate_weekly_reports'));
         add_action('sir_send_daily_report', array($this, 'send_daily_email_report'));
+        add_action('admin_post_sir_download_csv', array('SIR_CSV_Exporter', 'download'));
     }
 
     public function admin_assets(string $hook): void {
